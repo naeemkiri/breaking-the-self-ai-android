@@ -2,6 +2,10 @@ name: Build Android Release AAB
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/android-release-aab.yml'
 
 permissions:
   contents: read
@@ -70,7 +74,7 @@ jobs:
           if "signingConfigs {" not in s:
               if "android {" not in s:
                   raise SystemExit("Could not find Android Gradle configuration block")
-              s = s.replace("android {", "android {\\n" + signing, 1)
+              s = s.replace("android {", "android {\n" + signing, 1)
 
           build_types_pos = s.find("buildTypes {")
           if build_types_pos < 0:
@@ -81,7 +85,7 @@ jobs:
           if "signingConfig signingConfigs.release" not in after:
               after = after.replace(
                   "release {",
-                  "release {\\n            signingConfig signingConfigs.release",
+                  "release {\n            signingConfig signingConfigs.release",
                   1
               )
 
