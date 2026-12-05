@@ -1,0 +1,13 @@
+{
+  "appId": "com.itzkeyde.breakingtheselfai",
+  "appName": "Breaking the Self AI",
+  "webDir": "www",
+  "server": {
+    "url": "https://breaking-the-self-ai-5qb4jf.v2.appdeploy.ai/",
+    "cleartext": false,
+    "allowNavigation": [
+      "breaking-the-self-ai-5qb4jf.v2.appdeploy.ai",
+      "api-v2.appdeploy.ai"
+    ]
+  }
+}
