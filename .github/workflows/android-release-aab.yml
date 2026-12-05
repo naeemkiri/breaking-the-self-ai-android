@@ -37,16 +37,30 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
-      - name: Decode upload keystore
+      - name: Decode and validate upload keystore
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
         run: |
           if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
             echo "Missing ANDROID_KEYSTORE_BASE64 repository secret" >&2
             exit 1
           fi
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload-key.jks"
-          test -s "$RUNNER_TEMP/upload-key.jks"
+          python3 - <<'PY'
+          import base64, os, re
+          from pathlib import Path
+          raw = os.environ["ANDROID_KEYSTORE_BASE64"]
+          cleaned = re.sub(r"[^A-Za-z0-9+/=]", "", raw)
+          try:
+              data = base64.b64decode(cleaned, validate=True)
+          except Exception:
+              raise SystemExit("Keystore secret is not valid Base64. Replace it with the complete contents of the supplied Base64 file.")
+          if not data:
+              raise SystemExit("Decoded keystore is empty.")
+          Path(os.environ["RUNNER_TEMP"], "upload-key.jks").write_bytes(data)
+          PY
+          keytool -list -keystore "$RUNNER_TEMP/upload-key.jks" -storepass "$ANDROID_STORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
 
       - name: Configure release signing
         env:
