@@ -55,6 +55,17 @@ jobs:
           STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          if [ -z "$KEY_ALIAS" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "Missing one or more signing secrets: ANDROID_KEY_ALIAS, ANDROID_STORE_PASSWORD, ANDROID_KEY_PASSWORD" >&2
+            exit 1
+          fi
+          {
+            echo "KEYSTORE_PATH=$KEYSTORE_PATH"
+            echo "KEY_ALIAS=$KEY_ALIAS"
+            echo "STORE_PASSWORD=$STORE_PASSWORD"
+            echo "KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
           python3 - <<'PY'
           from pathlib import Path
           p = Path("android/app/build.gradle")
